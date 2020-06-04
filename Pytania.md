@@ -97,14 +97,9 @@ sudo apt-get install python3-kolejkajudge
 
 Będę się starał, żeby bilioteka była kompatybilna wstecznie.
 
-### Czy można zamrozić wersję biblioteki `kolejka-judge`?
+### Czy można "zamrozić" wersję biblioteki `kolejka-judge`?
 
 Tak, jeżeli do opisu testu oprócz skryptu judge dołączymy plik `kolejka-judge`, to testowanie użyje biblioteki z załączonego pliku. 
-
-### Jakich obrazków systemowych używać?
-
-Wykorzystuj
-
 
 # Jak debugować nowe skrypty judge?
 
