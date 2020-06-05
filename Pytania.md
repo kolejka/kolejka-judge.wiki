@@ -151,28 +151,24 @@ def judge(args):
     print('Result {} on test {}.'.format(result.status, args.id))
 ```
 
-
-
-
-
-### Jak `satori` rozpoznaje nowy format?
+# Jak `satori` rozpoznaje nowy format?
 
 Jeżeli w opisie testu znajduje się klucz `kolejka`, to `satori` użyje nowego systemu testowania. W związku z tym, testy ze starymi skryptami judge nie mogą mieć ustawionego tego klucza.
 
-### Czy można mieszać testy w starym i nowym formacie?
+# Czy można mieszać testy w starym i nowym formacie?
 
 Tak. To nie jest dobry pomysł, ale w jednym `TestSuite` różne testy mogą być w różnych formatach i uruchamiać się na różnych systemach testowania.
 
-### Jakie oprogramowanie jest zainstalowane na czekerkach?
+# Jakie oprogramowanie jest zainstalowane na czekerkach?
 
 To teraz nieistotne. Istotne jest jakie oprogramowanie jest zainstalowane w obrazkach `docker`a, które zostały wpisane w `kolejka/image`. Można to teraz łatwo samemu sprawdzić instalując `docker`a i wykonując `docker run -it kolejka/satori:judge`. W ten sposób uruchamia się sesja w obrazku identycznym do tego, z którego korzystają czekerki.
 
-### Jak dodać oprogramowanie do obrazków systemu?
+# Jak dodać oprogramowanie do obrazków systemu?
 
 Skrypty tworzące obrazki przygotowane przeze mnie są dostępne w projekcie [`kolejka-images`](http://github.com/kolejka/kolejka-images/). Jeżeli chcesz dodać oprogramowanie do obrazków, to pomóż mi zmodyfikować `Dockerfile` tworzący obrazki.
 Jeżeli chcesz korzystać z zupełnie innego obrazka, to wystarczy, że jest on dostępny w repozytoriach `docker`a. Możesz też przygotować swój `Dockerfile`, który dodamy do `kolejka-images`.
 
-### Skąd się bierze biblioteka `kolejka-judge`?
+# Skąd się bierze biblioteka `kolejka-judge`?
 
 Nowe skrypty judge są programami, które można normalnie uruchamiać. Wymagają one biblioteki `kolejka-judge`, którą można:
 * Zainstalować używając `pip` (można zainstalować globalnie, lokalnie, albo w `venv` - nie ma to znaczenia):
@@ -186,11 +182,17 @@ sudo apt-get install python3-kolejkajudge
 ```
 * Lub po prostu wgrać plik [`kolejka-judge`](https://kolejka.matinf.uj.edu.pl/kolejka-judge) do katalogu ze skryptem judge. Skrypt judge szuka tam tego pliku i automatycznie używa go do załadowania biblioteki.
 
-### Czy moje skrypty będą działać z nowszymi wersjami biblioteki?
+# Czy mogę zmienić kod biblioteki?
+
+Chciałbym, żebyśmy utrzymywali wspólną wersję biblioteki. Kod źródłowy jest dostępny na [githubie](https://github.com/kolejka/kolejka-judge/). Będę dopisywał brakujące fragmenty, ale chętnie przyjmę każdą pomoc. Najlepiej w formie pull-request'ów.
+
+Biblioteka ma istotne zależności względem systemu [`kolejka`](https://github.com/kolejka/kolejka/) z którym jest mocno związana.
+
+# Czy moje skrypty będą działać z nowszymi wersjami biblioteki?
 
 Będę się starał, żeby bilioteka była kompatybilna wstecznie.
 
-### Czy można "zamrozić" wersję biblioteki `kolejka-judge`?
+# Czy można "zamrozić" wersję biblioteki `kolejka-judge`?
 
 Tak, jeżeli do opisu testu oprócz skryptu judge dołączymy plik `kolejka-judge`, to testowanie użyje biblioteki z załączonego pliku. 
 
