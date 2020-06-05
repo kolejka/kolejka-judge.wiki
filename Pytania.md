@@ -62,6 +62,99 @@ Ustalenie niskich limitów pozwoli uruchomić kilka testowań jednocześnie na t
 
 Satori, kiedy zauważy, że test ma ustawiony parametr `kolejka`, to zamiast używać starych czekerek, przekazuje zadanie testowania do systemu [`kolejka`](https://github.com/kolejka/kolejka/), który uruchamia testy na nowych czekerkach. Kiedy `kolejka` obliczy wyniki testowania, są one z powrotem przekazywane do `satori`
 
+### Jak wygląda skrypt judge?
+
+W tej chwili skrypt generic_judge wygląda mniej więcej tak. Opatrzyłem go dodatkowymi komentarzami opisującymi kolejne etapy.
+Warto zwrócić uwagę, jak dodawana są kolejne klocki z biblioteki. Ich działanie jest kontrolowane przez argumenty konstruktorów.
+Zamierzam napisać dokumentację do poszczególnych klocków z dokładnym opisem parametrów, które można im przekazać.
+```
+# # # Jest to uruchamialny skrypt w Pythonie 3
+#!/usr/bin/env python3
+# vim:ts=4:sts=4:sw=4:expandtab
+# # # Następne kilka linijek zapewnia ładowanie biblioteki z pliku kolejka-judge
+import os, sys
+if __name__ == '__main__':
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kolejka-judge'))
+    from kolejka.judge import main
+    main(__file__)
+# # # Importowanie klas (klocków) z biblioteki
+from kolejka.judge.commands import *
+from kolejka.judge.parse import *
+from kolejka.judge.tasks import *
+
+# # # Główna funkcja testowania
+def judge(args):
+# # # Wyciąganie parametrów z opisu testu
+    source_size_limit = parse_memory(args.test.get('source_size', '100K'))
+    binary_size_limit = parse_memory(args.test.get('binary_size', '10M'))
+    cpp_standard = args.test.get('cpp_standard', 'c++14')
+    time_limit = parse_time(args.test.get('time', '10s'))
+    memory_limit = parse_memory(args.test.get('memory', '1G'))
+    one_second = parse_time('1s')
+# # # Dodawanie kolejnych etapów 
+    args.add_steps(
+# # # Klocek przygotowujący system (dodaje potrzebnych użytkowników i katalogi w systemie)
+        prepare=SystemPrepareTask(default_logs=False),
+# # # Klocek przygotowujący rozwiązanie (umieszcza pliki w odpowiednim folderze, ustala prawa, ewentualnie rozpakowuje zip'a i dogrywa env)
+        source=SolutionPrepareTask(source=args.solution, allow_extract=True, override=args.test.get('environment', None), limit_real_time='5s'),
+        source_rules=SolutionSourceRulesTask(max_size=source_size_limit),
+# # # Klocek kompilujący automatycznie (wybierze pierwszy z podklocków, który zadeklaruje że uda mu się skompilować rozwiązanie)
+        builder=SolutionBuildAutoTask([
+# # # Kompilacja CMake (jeśli jest plik CMakeLists.txt)
+            [SolutionBuildCMakeTask, [], {}],
+# # # Albo kompilacja make (jeśli jest plik Makefile)
+            [SolutionBuildMakeTask, [], {}],
+# # # Albo kompilacja g++ (jeśli jest plik *.cpp)
+            [SolutionBuildGXXTask, [], {'standard': cpp_standard,}],
+        ], limit_real_time='30s', limit_memory='512M'),
+# # # Klocek sprawdzający, czy wynikowa binarka nie jest za duża
+        build_rules=SolutionBuildRulesTask(max_size=binary_size_limit),
+    )
+    input_path = args.test.get('input', None)
+    hint_path = args.test.get('hint', None)
+    tool_override = args.test.get('tools',None)
+# # # Opcjonalny klocek generatora
+    if 'generator' in args.test:
+        args.add_steps(
+            generator=GeneratorTask(source=args.test['generator'], override=tool_override, input_path=input_path, limit_real_time='10s')
+        )
+        input_path = args.generator.output_path
+# # # Opcjonalny klocek werydikatora wejścia
+    if 'verifier' in args.test:
+        args.add_steps(
+            verifier=VerifierTask(source=args.test['verifier'], override=tool_override, input_path=input_path, limit_real_time='10s')
+        )
+# # # Klocek uruchamiający rozwiązanie
+    args.add_steps(
+        executor=SolutionExecutableTask(input_path=input_path, limit_cores=1, limit_cpu_time=time_limit, limit_real_time=time_limit+one_second, limit_memory=memory_limit)
+    )
+# # # Opcjonalny klocek generujący poprawne wyjście
+    if 'hinter' in args.test:
+        args.add_steps(
+            hinter=HinterTask(source=args.test['hinter'], override=tool_override, input_path=input_path, limit_real_time=max(time_limit+one_second, parse_time('10s')))
+        )
+        hint_path = args.hinter.output_path
+# # # Opcjonalny klocek czekera
+    if 'checker' in args.test:
+        args.add_steps(
+            checker=CheckerTask(source=args.test['checker'], override=tool_override, input_path=input_path, hint_path=hint_path)
+        )
+    else:
+        args.add_steps(
+            checker=AnswerHintDiffTask(hint_path=hint_path)
+        )
+# # # Klocek zbierający logi do pliku logs.zip
+    args.add_steps(logs=CollectLogsTask())
+# # # Uruchomienie zdefiniowanego ciągu klocków
+    result = args.run()
+# # # Informacja na standardowe wyjście
+    print('Result {} on test {}.'.format(result.status, args.id))
+```
+
+
+
+
+
 ### Jak `satori` rozpoznaje nowy format?
 
 Jeżeli w opisie testu znajduje się klucz `kolejka`, to `satori` użyje nowego systemu testowania. W związku z tym, testy ze starymi skryptami judge nie mogą mieć ustawionego tego klucza.
@@ -107,6 +200,7 @@ Nowe skrypty judge można uruchomić:
 1. lokalnie - na swoim komputerze. Uruchomienie jest gorzej zabezpieczone, ale mamy fizyczny dostęp do wszystkich plików wygenerowanych w procesie testowania.
 1. na `satori` - tak jak do tej pory, można wykorzystać `satori-problems` i mechanizm `TemporarySubmit`.
 1. na `kolejka` - można pominąć `satori` i wysłać testy bezpośrednio do systemu `kolejka`. Testowanie odbywa się z pełnymi zabezpieczeniami i na tych samych czekerkach co w `satori`, a dostaniemy w ten sposób więcej informacji o przebiegu testów
+1. na lokalnej czekerce.
 
 ### Jak uruchomić testy lokalnie?
 
@@ -128,3 +222,16 @@ satori-problems test --verbose tests.yaml solution.cpp
 ./judge.py --debug client tests.yaml solution.cpp RESULT
 ```
 W katalogu `RESULT` możesz zobaczyć wynik testowania dostarczony przez system `kolejka`.
+
+### Jak uruchomić lokalną czekerkę?
+
+Wymaga to trochę więcej pracy, ale jest możliwe. Po pierwsze trzeba zainstalować:
+`docker`'a, `kolejka-observer` i `kolejka-worker`. Potem
+```
+./judge.py task tests.yaml solution.cp TASK
+```
+Stworzy zadanie systemu `kolejka` w katalogu TASK. Wykonanie:
+```
+kolejka-worker execute TASK RESULT
+```
+uruchomi sprawdzanie w kontenerze docker'a - dokładnie tak samo jak na prawdziwych czekerkach systemu `kolejka`.
