@@ -52,13 +52,39 @@ Skontaktuj się. Ustalimy jakie oprogramowanie jest potrzebne, jak powinna wygl�
 
 Skrypty w nowym formacie to nadal skrypty w Pythonie, które wykorzystują bibliotekę [`kolejka-judge`](https://github.com/kolejka/kolejka-judge/). Projektując skrypt testujący piszemy funkcję `judge(args)`, która ma dostęp do obiektu `args` zawierającego informacje o teście i submicie i dodajemy kolejne klocki (`Task`i dostarczone przez bibliotekę) poprzez `args.add_steps` i w końcu wywołujemy `args.run`. Poszczególne klocki realizują kolejne fragmenty procesu testowania (jak przygotowanie źródeł, kompilacja, wykonanie programów pomocniczych, etc.)
 
-Oprócz napisania skryptu testującego, powinniśmy zadbać o pola w słowniku `kolejka` w specyfikacji testu:
+Oprócz napisania skryptu testującego, trzeba zadbać o plik `tests.yaml`, który pozostaje w tym samym formacie co do tej pory, ale trzeba koniecznie w słowniku opisującym każdy z testów dodać polę `kolejka` zawierające słownik z następującymi wpisami:
 * `image`: nazwa obrazka w systemie `docker` wewnątrz którego będzie się odbywać testowanie. Przygotowałem obrazki `kolejka/satori:judge` i `kolejka/satori:extended`, które przypominają środowiska, które były dostępne w starych skryptach testujących.
 * `exclusive`: czy testowanie ma zajmować całą fizyczną czekerkę. Domyślnie, pojedyncza fizyczna czekerka może jednocześnie sprawdzać kilka zakolejkowanych zadań (pod warunkiem, że się mieszczą w dostępnych zasobach pamięciowych). Zadania które wymagają dokładnego pomiaru czasu powinny ustawić tę flagę na `true`.
 * `requires`: lista tagów, które musi mieć czekerka, żeby mogła się zająć zadaniem. Wpisanie `'cpu:xeon e3-1270 v5'` gwarantuje nam, że testowanie odbędzie się na nowej farmie czekerek. Proponuję wpisywać ten tag domyślnie. Kiedy pojawią się inne czekerki (np. z kartami graficznymi), pojawią się też inne sensowne tagi do wykorzystania.
 * `limits`: limity czasowe, pamięciowe dla procesu testowania. Uwaga, to nie są limity dla testowanych programów, tylko dla całego testowania. Powinny być trochę większe niż maksymalne limity w testowanych zadaniach.
 Ustalenie niskich limitów pozwoli uruchomić kilka testowań jednocześnie na tej samej czekerce i przyspieszy ewentualne retesty.
 * `satori/result`: to jest słownik, który definiuje które pola z wyniku mają być opublikowane jako wyniki testowania na `satori`. Proces testowania produkuje znacznie obszerniejszy wynik, a tu możemy wybrać pola widoczne na `satori`.
+
+Przykładowy wpis `kolejka`, który można umieścić w pliku `test.yaml`:
+```yaml
+kolejka:
+    image       : 'kolejka/satori:judge'
+    exclusive   : false
+    requires    : [ 'cpu:xeon e3-1270 v5' ]
+    limits: 
+        time        : '20s'
+        memory      : '4G'
+        swap        : 0
+        cpus        : 1
+        network     : false
+        pids        : 256
+        storage     : '2G'
+        workspace   : '2G'
+    satori:
+        result:
+            execute_time_real : '/executor/run/real_time'
+            execute_time_cpu  : '/executor/run/cpu_time'
+            execute_memory    : '/executor/run/memory'
+            compile_log       : 'str:/builder/**/stdout,/builder/**/stderr'
+            tool_log          : 'str:/generator/**/stdout,/generator/**/stderr,/verifier/**/stdout,/verifier/**/stderr,/hinter/**/stdout,/hinter/**/stderr,'
+            checker_log       : 'str:/checker/**/stdout,/checker/**/stderr'
+            logs              : '/logs/logs'
+```
 
 Satori, kiedy zauważy, że test ma ustawiony parametr `kolejka`, to zamiast używać starych czekerek, przekazuje zadanie testowania do systemu [`kolejka`](https://github.com/kolejka/kolejka/), który uruchamia testy na nowych czekerkach. Kiedy `kolejka` obliczy wyniki testowania, są one z powrotem przekazywane do `satori`
 
