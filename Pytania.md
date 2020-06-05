@@ -67,7 +67,7 @@ Satori, kiedy zauważy, że test ma ustawiony parametr `kolejka`, to zamiast uż
 W tej chwili skrypt generic_judge wygląda mniej więcej tak. Opatrzyłem go dodatkowymi komentarzami opisującymi kolejne etapy.
 Warto zwrócić uwagę, jak dodawana są kolejne klocki z biblioteki. Ich działanie jest kontrolowane przez argumenty konstruktorów.
 Zamierzam napisać dokumentację do poszczególnych klocków z dokładnym opisem parametrów, które można im przekazać.
-```
+```python
 # # # Jest to uruchamialny skrypt w Pythonie 3
 #!/usr/bin/env python3
 # vim:ts=4:sts=4:sw=4:expandtab
