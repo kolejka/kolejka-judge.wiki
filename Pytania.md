@@ -29,7 +29,7 @@ Stary format testów się zużył. Jest niewygodny i nie da się go naprawić. N
 Jeżeli testowanie jest oparte o skrypt podobny do generic_judge'a, to:
 1. Upewnij się, że korzystasz z najnowszego [`satori-problems`](https://satori.tcs.uj.edu.pl/satori-problems). Starsze wersje nie będą potrafiły obsłużyć testów w nowym formacie.
 1. Ściągnij nowy skrypt judge. Na przykład [generic_judge.py](https://raw.githubusercontent.com/kolejka/kolejka-judge/master/judges/generic/judge.py) i zastąp nim stary skrypty `judge.py`.
-1. Ściągnij bibliotekę [kolejka-judge](https://kolejka.matinf.uj.edu.pl/kolejka-judge) i umieść ją w tym samym folderze co skrypt `judge.py`.
+1. [Zainstaluj](#skąd-się-bierze-biblioteka-kolejka-judge), albo ściągnij bibliotekę [kolejka-judge](https://kolejka.matinf.uj.edu.pl/kolejka-judge) i umieść ją w tym samym folderze co skrypt `judge.py`.
 1. W opisie testu (najlepiej w pliku `test.yaml`, który ustala wspólne parametry dla wszystkich testów) dodaj wpis `kolejka`. Na przykład taki jak w tym pliku [test.yaml](https://github.com/kolejka/kolejka-judge/blob/master/judges/generic/tests/1/tests/test.yaml).
 1. Sprawdź działanie skryptu na `satori` wykonując tak jak do tej pory
 `satori-problems test -v tests.yaml sol.cpp`
