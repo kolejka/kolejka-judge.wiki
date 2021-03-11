@@ -29,8 +29,8 @@ Stary format testów się zużył. Jest niewygodny i nie da się go naprawić. N
 Jeżeli testowanie jest oparte o skrypt podobny do generic_judge'a, to:
 1. Upewnij się, że korzystasz z najnowszego [`satori-problems`](https://satori.tcs.uj.edu.pl/satori-problems). Starsze wersje nie będą potrafiły obsłużyć testów w nowym formacie.
 1. Ściągnij nowy skrypt judge. Na przykład [generic_judge.py](https://raw.githubusercontent.com/kolejka/kolejka-judge/master/judges/generic/judge.py) i zastąp nim stary skrypty `judge.py`.
-1. [Zainstaluj](#skąd-się-bierze-biblioteka-kolejka-judge), albo ściągnij bibliotekę [kolejka-judge](https://kolejka.matinf.uj.edu.pl/kolejka-judge) i umieść ją w tym samym folderze co skrypt `judge.py`.
-1. W opisie testu (najlepiej w pliku `test.yaml`, który ustala wspólne parametry dla wszystkich testów) dodaj wpis `kolejka`. Na przykład taki jak w tym pliku [test.yaml](https://github.com/kolejka/kolejka-judge/blob/master/judges/generic/tests/1/tests/test.yaml).
+1. [Zainstaluj](#skąd-się-bierze-biblioteka-kolejka-judge) bibliotekę `kolejka-judge`.
+1. W opisie testu (najlepiej w pliku `test.yaml`, który ustala wspólne parametry dla wszystkich testów) dodaj wpis `kolejka`. Na przykład taki jak w tym pliku [test.yaml](https://raw.githubusercontent.com/kolejka/kolejka-judge/master/judges/generic/test.yaml).
 1. Sprawdź działanie skryptu na `satori` wykonując tak jak do tej pory
 `satori-problems test -v tests.yaml sol.cpp`
 1. Dobierz nowe limity czasowe. Testowanie odbywa się na nowych czekerkach, które mają szybsze procesory.
@@ -70,7 +70,7 @@ kolejka:
         time        : '20s'
         memory      : '4G'
         swap        : 0
-        cpus        : 1
+        cpus        : 4
         network     : false
         pids        : 256
         storage     : '2G'
@@ -197,16 +197,22 @@ Jeżeli chcesz korzystać z zupełnie innego obrazka, to wystarczy, że jest on 
 # Skąd się bierze biblioteka `kolejka-judge`?
 
 Nowe skrypty judge są programami, które można normalnie uruchamiać. Wymagają one biblioteki `kolejka-judge`, którą można:
-* Zainstalować używając `pip` (można zainstalować globalnie, lokalnie, albo w `venv` - nie ma to znaczenia):
-```
-pip3 install KolejkaJudge
-```
 * Zainstalować w systemie `Ubuntu` korzystając z repozytorium `ppa`:
 ```
 sudo add-apt-repository --update ppa:kolejka/kolejka
 sudo apt-get install python3-kolejkajudge
 ```
+Tak zainstalowana biblioteka może być automatycznie aktualizowana przez system `apt`.
+* Zainstalować używając `pip` (można zainstalować globalnie, lokalnie, albo w `venv` - nie ma to znaczenia):
+```
+pip3 install KolejkaJudge
+```
+Tak zainstalowana biblioteka nie będzie automatycznie aktualizowana. Aktualizację możesz wymusić poprzez:
+```
+pip3 install --upgrade KolejkaJudge
+```
 * Lub po prostu wgrać plik [`kolejka-judge`](https://kolejka.matinf.uj.edu.pl/kolejka-judge) do katalogu ze skryptem judge. Skrypt judge szuka tam tego pliku i automatycznie używa go do załadowania biblioteki.
+Tak zainstalowaną bibliotekę możesz zaktualizować ściągając plik ponownie.
 
 # Czy mogę zmienić kod biblioteki?
 
